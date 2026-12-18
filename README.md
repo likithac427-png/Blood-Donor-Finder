@@ -101,3 +101,9 @@ Open the following address in your browser:
 
 [Blood Donor Finder – GitHub](https://github.com/likithac427-png/Blood-Donor-Finder)
 
+## Project Development
+
+Developed using Google AI Studio.
+
+**AI Development Tool:** [Google AI Studio](https://aistudio.google.com/)
+
