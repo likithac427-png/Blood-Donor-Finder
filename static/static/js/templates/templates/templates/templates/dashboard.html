@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Donor Portal — Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.25rem; display: grid; gap: 1.5rem;">
+  <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 1.45rem;">{{ user.full_name }} ({{ user.blood_group }})</h1>
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        {{ user.city }}, {{ user.area }} · {{ 'Eligible to donate' if eligible else 'In 90-day recovery period' }}
+      </p>
+    </div>
+    <form method="POST" action="{{ url_for('toggle_availability') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn {{ 'btn-outline' if user.is_available else 'btn-primary' }}">
+        {{ 'Pause Availability' if user.is_available else 'Mark Available' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Incoming Contact Requests</h2>
+    {% for relay in relays %}
+      <div style="padding: 0.85rem 0; border-bottom: 1px solid var(--border);">
+        <strong>{{ relay.requester_name }}</strong> — {{ relay.hospital_name }} ({{ relay.requester_phone }})
+        <p style="font-size: 0.875rem; margin: 0.35rem 0;">{{ relay.message }}</p>
+        <p style="font-size: 0.8rem; color: var(--muted);">Status: {{ relay.status }}</p>
+        {% if relay.status == 'Pending' %}
+          <form method="POST" action="{{ url_for('respond_relay', relay_id=relay.id) }}" style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" name="status" value="Accepted" class="btn btn-primary">Accept</button>
+            <button type="submit" name="status" value="Declined" class="btn btn-outline">Decline</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <p style="color: var(--muted); font-size: 0.875rem;">No contact requests received yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
