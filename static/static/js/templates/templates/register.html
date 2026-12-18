@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Register — Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.25rem; max-width: 680px;">
+  <div class="card">
+    <h1 style="font-size: 1.5rem; margin-bottom: 0.35rem;">Register as a Voluntary Blood Donor</h1>
+    <p style="font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem;">
+      Already registered? <a href="{{ url_for('login') }}" style="color: var(--crimson);">Sign in here</a>.
+    </p>
+    <div id="register-error" class="flash error" style="display: none;"></div>
+    <form id="register-form" method="POST" action="{{ url_for('register') }}" style="display: grid; gap: 1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-grid">
+        <div>
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" required />
+        </div>
+        <div>
+          <label for="blood_group">Blood Group</label>
+          <select id="blood_group" name="blood_group" required>
+            {% for bg in blood_groups %}
+              <option value="{{ bg }}">{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" required />
+        </div>
+        <div>
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" required />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="age">Age (18–65)</label>
+          <input id="age" name="age" type="number" min="18" max="65" value="25" required />
+        </div>
+        <div>
+          <label for="weight_kg">Weight (kg, min 50)</label>
+          <input id="weight_kg" name="weight_kg" type="number" min="50" value="60" required />
+        </div>
+        <div>
+          <label for="last_donation_date">Last Donation Date (optional)</label>
+          <input id="last_donation_date" name="last_donation_date" type="date" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="city">City</label>
+          <input id="city" name="city" required />
+        </div>
+        <div>
+          <label for="area">Area / Neighborhood</label>
+          <input id="area" name="area" required />
+        </div>
+        <div>
+          <label for="postal_code">Postal Code</label>
+          <input id="postal_code" name="postal_code" required />
+        </div>
+      </div>
+      <div>
+        <label for="password">Password (min 8 characters)</label>
+        <input id="password" name="password" type="password" minlength="8" required />
+      </div>
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 400;">
+        <input type="checkbox" name="hide_contact_publicly" checked style="width: auto;" />
+        Mask my last name and hide my phone/email from public search results.
+      </label>
+      <button type="submit" class="btn btn-primary">Create Donor Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
