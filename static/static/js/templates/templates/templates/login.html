@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.25rem; max-width: 440px;">
+  <div class="card">
+    <h1 style="font-size: 1.45rem; margin-bottom: 0.35rem;">Donor Sign In</h1>
+    <p style="font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem;">
+      Access your donor portal to update availability and reply to contact requests.
+    </p>
+    <form method="POST" action="{{ url_for('login') }}" style="display: grid; gap: 0.9rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div>
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
