@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Blood Donor Finder{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="{{ url_for('index') }}" class="brand">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 2.5C16 2.5 6 13.6 6 20.2C6 25.612 10.477 30 16 30C21.523 30 26 25.612 26 20.2C26 13.6 16 2.5 16 2.5Z" fill="#C81E1E" />
+            <path d="M16 18V24M13 21H19" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>Blood Donor Finder</span>
+        </a>
+        <nav class="nav-links">
+          <a href="{{ url_for('index') }}">Find Donors</a>
+          <a href="{{ url_for('request_blood') }}">Request Blood</a>
+          <a href="{{ url_for('dashboard') }}">Donor Portal</a>
+          <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        </nav>
+        <div>
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('logout') }}" class="btn btn-outline">Sign Out</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Become a Donor</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
