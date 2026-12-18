@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Find Donors — Blood Donor Finder{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Find verified blood donors by group and location.</h1>
+    <p>
+      Search voluntary donors near your hospital while keeping donor phone numbers and emails protected through secure relay.
+    </p>
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="#donor-search" class="btn btn-primary">Search Donors</a>
+      <a href="{{ url_for('request_blood') }}" class="btn btn-outline">Submit Blood Request</a>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <div class="kpi-label">Registered Donors</div>
+        <div class="kpi-value">{{ stats.total_donors }}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Available Now</div>
+        <div class="kpi-value" style="color: var(--crimson);">{{ stats.available_donors }}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Open Requests</div>
+        <div class="kpi-value">{{ stats.open_requests }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="donor-search" class="container" style="padding: 2rem 1.25rem;">
+  <form method="GET" action="{{ url_for('index') }}" class="card" style="margin-bottom: 1.5rem;">
+    <div class="form-grid">
+      <div>
+        <label for="blood_group">Blood Group</label>
+        <select id="blood_group" name="blood_group">
+          <option value="ALL" {% if selected_group == 'ALL' %}selected{% endif %}>All Blood Groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if selected_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="location">City, Area, or Postal Code</label>
+        <input id="location" name="location" type="text" value="{{ location }}" placeholder="e.g. Bengaluru, Bandra" />
+      </div>
+      <div>
+        <label for="available_only">Availability</label>
+        <select id="available_only" name="available_only">
+          <option value="1" {% if available_only %}selected{% endif %}>Available donors only</option>
+          <option value="0" {% if not available_only %}selected{% endif %}>All donors</option>
+        </select>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Search Matching Donors</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="grid-3">
+    {% for donor in donors %}
+      <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+        <div style="display: flex; gap: 0.9rem; align-items: flex-start;">
+          <div class="blood-box">{{ donor.blood_group }}</div>
+          <div>
+            <h3 style="font-size: 1rem;">{{ donor.display_name }}</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">
+              {{ donor.city }}, {{ donor.area }} · {{ donor.postal_code_masked }}
+            </p>
+            <p style="font-size: 0.8rem; margin-top: 0.35rem; color: {{ 'var(--green)' if donor.is_available else 'var(--muted)' }};">
+              {{ 'Available for donation' if donor.is_available else 'Temporarily unavailable' }}
+              {% if donor.is_verified %} · Verified{% endif %}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="openRelayModal({{ donor.id }}, '{{ donor.display_name }}', '{{ donor.blood_group }}')"
+        >
+          Request Contact
+        </button>
+      </article>
+    {% else %}
+      <div class="card">No matching donors found for the selected filters.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<div id="relay-modal" class="modal-backdrop">
+  <div class="card" style="max-width: 440px; width: 100%;">
+    <h3 id="relay-title" style="margin-bottom: 0.75rem;">Request Donor Contact</h3>
+    <form id="relay-form" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div style="display: grid; gap: 0.75rem;">
+        <div>
+          <label for="requester_name">Your Name</label>
+          <input id="requester_name" name="requester_name" required />
+        </div>
+        <div>
+          <label for="requester_phone">Contact Phone</label>
+          <input id="requester_phone" name="requester_phone" required />
+        </div>
+        <div>
+          <label for="hospital_name">Hospital & Location</label>
+          <input id="hospital_name" name="hospital_name" required />
+        </div>
+        <div>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="3" required></textarea>
+        </div>
+        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeRelayModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Request</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
